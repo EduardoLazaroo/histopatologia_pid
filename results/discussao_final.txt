@@ -218,8 +218,8 @@ Limitacoes dos descritores:
 
 O pipeline proposto demonstrou ALTA capacidade de discriminacao entre as classes Colon Adenocarcinoma e Colon Benign Tissue.
 
-A acuracia de 0.9% no conjunto de teste e a acuracia media de
-0.9% na validacao cruzada indicam que as caracteristicas
+A acuracia de 90.7% no conjunto de teste e a acuracia media de
+90.6% na validacao cruzada indicam que as caracteristicas
 extraidas (Haralick + Fractal + Cor + Geometria) contem informacao
 discriminativa relevante para a tarefa.
 

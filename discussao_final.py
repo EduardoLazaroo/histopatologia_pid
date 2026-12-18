@@ -302,8 +302,8 @@ def run_discussao_final(exp1_stats, exp2_metrics, texture_analysis,
     
     add(f"{conclusao} entre as classes {class_names[0]} e {class_names[1]}.")
     add()
-    add(f"A acuracia de {accuracy:.1f}% no conjunto de teste e a acuracia media de")
-    add(f"{cv_scores.mean():.1f}% na validacao cruzada indicam que as caracteristicas")
+    add(f"A acuracia de {accuracy * 100:.1f}% no conjunto de teste e a acuracia media de")
+    add(f"{cv_scores.mean() * 100:.1f}% na validacao cruzada indicam que as caracteristicas")
     add("extraidas (Haralick + Fractal + Cor + Geometria) contem informacao")
     add("discriminativa relevante para a tarefa.")
     add()
