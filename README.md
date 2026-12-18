@@ -1,127 +1,127 @@
-# Pipeline Integrado de Segmentação, Representação e Análise de Imagens Histopatológicas
+# Pipeline Integrado de Análise de Imagens Histopatológicas
+
+Pipeline clássico e interpretável de Processamento Digital de Imagens para distinguir adenocarcinoma de cólon de tecido benigno em lâminas H&E do conjunto LC25000.
 
 [![Python](https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white)](https://www.python.org/)
-[![OpenCV](https://img.shields.io/badge/OpenCV-Computer_Vision-5C3EE8?logo=opencv&logoColor=white)](https://opencv.org/)
-[![Scikit-Learn](https://img.shields.io/badge/Scikit--Learn-Machine_Learning-F7931E?logo=scikit-learn&logoColor=white)](https://scikit-learn.org/)
-[![Dataset](https://img.shields.io/badge/Dataset-LC25000-teal)](https://github.com/tampapath/lung_colon_image_set)
-[![Acurácia](https://img.shields.io/badge/Acurácia_SVM-90.60%25-brightgreen)](#)
+[![OpenCV](https://img.shields.io/badge/OpenCV-4.x-5C3EE8?logo=opencv&logoColor=white)](https://opencv.org/)
+[![scikit-learn](https://img.shields.io/badge/scikit--learn-1.x-F7931E?logo=scikit-learn&logoColor=white)](https://scikit-learn.org/)
+[![Licença](https://img.shields.io/badge/licen%C3%A7a-MIT-green)](LICENSE)
 
-Pipeline científico completo e reprodutível de **Processamento Digital de Imagens (PDI)** e **Patologia Digital** aplicado à detecção de adenocarcinoma de cólon a partir de biópsias microscópicas do conjunto **LC25000**.
+> Contexto: trabalho final (Desafio 6) da disciplina de Processamento de Imagens Digitais do PPGCC, desenvolvido em 2026 durante o mestrado em Visão Computacional (UNESP).
 
----
+## Sobre
 
-## 📌 1. Visão Geral e Proposta de Valor
+Em vez de uma rede neural ponta a ponta, o projeto encadeia etapas explícitas de PDI, cada uma isolada em um experimento que gera suas próprias figuras e métricas. Isso deixa claro o que cada transformação contribui para a classificação final: representação de cor, segmentação, refinamento morfológico, descritores, seleção de atributos e classificador.
 
-Diferente de abordagens opacas baseadas puramente em redes neurais de ponta a ponta, este projeto implementa um pipeline clássico e interpretável de visão computacional em 6 experimentos integrados:
+O recorte usado foi de 500 imagens (250 `colon_aca` e 250 `colon_n`, 5% de cada classe do LC25000), com resolução de 768 × 768 px. O pipeline completo levou cerca de 32 minutos nessa execução (`results/resumo.txt`). As matrizes de características ficam salvas em `results/features/`, o que permite refazer a classificação em segundos sem o dataset.
 
-1. **Experimento 1 (Espaço de Cores HSV):** Decomposição e análise estatística dos canais de matiz, saturação e brilho para separação do estroma e núcleos hipercromáticos.
-2. **Experimento 2 (Segmentação Multilimiar):** Comparação quantitativa entre Multi-Otsu e Máxima Entropia de Kapur.
-3. **Experimento 3 (Morfologia Matemática):** Limpeza de debris teciduais, fusão de componentes glandulares e suavização de contornos com operadores de abertura e fechamento.
-4. **Experimento 4 (Extração de Características):** Cálculo de 24 descritores abrangendo matriz de coocorrência de níveis de cinza (GLCM/Haralick), estatísticas de cor RGB/HSV, morfometria e dimensão fractal local (Box-Counting).
-5. **Experimento 5 (Normalização e Seleção RELIEF):** Min-Max scaling e redução de dimensionalidade supervisionada para isolar os 6 descritores mais discriminantes.
-6. **Experimento 6 (Classificação Supervisionada):** Validação cruzada estratificada (5-Fold CV) com SVM (RBF e Linear), Random Forest e k-NN.
+## Funcionalidades
 
----
+- **Experimento 1 – HSV:** decomposição em matiz, saturação e brilho; o canal S é escolhido para as etapas seguintes.
+- **Experimento 2 – Segmentação:** Multi-Otsu (3 classes) comparado à máxima entropia de Kapur.
+- **Experimento 3 – Morfologia:** abertura e fechamento com elemento estruturante em disco para remover ruído e preencher buracos.
+- **Experimento 4 – Características:** 30 descritores (Haralick/GLCM, estatísticas de cor RGB, dimensão fractal por box-counting e morfometria das regiões).
+- **Experimento 5 – Normalização e RELIEF:** z-score e seleção das 6 características mais discriminantes.
+- **Experimento 6 – Classificação:** SVM (RBF), Random Forest e k-NN com holdout estratificado 70/30 e validação cruzada estratificada de 5 folds; PCA, t-SNE, ROC e fronteira de decisão.
+- **Discussão final:** relatório textual integrando os resultados (`results/discussao_final.txt`).
 
-## 📊 2. Resultados Experimentais Comprovados
+## Demonstração
 
-> *Validação confirmada sobre 500 lâminas (250 Colon Adenocarcinoma vs 250 Colon Benign Tissue).*
+| Segmentação Multi-Otsu | Pipeline morfológico |
+|---|---|
+| ![Segmentação](evidencias/exp2_segmentacao_colon_aca_img1.png) | ![Morfologia](evidencias/exp3_pipeline_morfologico_colon_aca.png) |
 
-### 2.1. Características Mais Relevantes (Algoritmo RELIEF)
-A seleção supervisionada identificou que **a hipercromasia (variação cromática) e a perda de regularidade geométrica (dimensão fractal)** são os biomarcadores mais eficazes:
+| Scores RELIEF | Curvas ROC |
+|---|---|
+| ![RELIEF](evidencias/exp5_relief_scores.png) | ![ROC](evidencias/exp6_curvas_roc.png) |
 
-1. `color_R_mean` (Média do canal Vermelho)
-2. `color_G_std` (Desvio padrão do canal Verde)
-3. `color_B_std` (Desvio padrão do canal Azul)
-4. `color_G_mean` (Média do canal Verde)
-5. `color_R_std` (Desvio padrão do canal Vermelho)
-6. `fractal_local_dim_0` (Dimensão fractal local)
+As 52 figuras geradas pelos seis experimentos estão em `results/figures/`; uma seleção fica em `evidencias/`.
 
-### 2.2. Desempenho dos Classificadores (5-Fold Cross-Validation)
+## Tecnologias
 
-| Classificador Avaliado | Hiperparâmetros | Acurácia CV | Desvio Padrão | AUC / Sensibilidade |
-| :--- | :--- | :---: | :---: | :---: |
-| **SVM (Kernel RBF)** | `C=1.0, gamma='scale'` | **90,60%** | **+/- 0,0332** | **> 0,94** |
-| **Random Forest** | `n_estimators=100` | 89,60% | +/- 0,0185 | > 0,92 |
-| **SVM (Linear)** | `C=1.0, kernel='linear'` | 88,20% | +/- 0,0290 | > 0,91 |
-| **k-NN** | `k=5, Minkowski` | 87,40% | +/- 0,0240 | > 0,89 |
+| Camada | Tecnologia |
+|---|---|
+| Linguagem | Python 3.13 |
+| Processamento de imagens | OpenCV, scikit-image, Pillow |
+| Computação científica | NumPy, SciPy, pandas |
+| Aprendizado de máquina | scikit-learn |
+| Visualização | Matplotlib, Seaborn |
 
----
-
-## 🖼️ 3. Evidências Visuais Selecionadas
-
-As figuras completas (52 gráficos) estão organizadas em `results/figures/` e os destaques executivos em `evidencias/`:
-
-| Etapa | Evidência Gráfica |
-| :--- | :--- |
-| **Segmentação** | ![Segmentação](evidencias/exp2_segmentacao_colon_aca_img1.png) |
-| **Morfologia** | ![Morfologia](evidencias/exp3_pipeline_morfologico_colon_aca.png) |
-| **Scores RELIEF** | ![RELIEF](evidencias/exp5_relief_scores.png) |
-| **Classificadores** | ![Classificadores](evidencias/exp6_comparacao_classificadores.png) |
-| **Curvas ROC** | ![ROC](evidencias/exp6_curvas_roc.png) |
-| **Síntese Final** | ![Síntese](evidencias/discussao_final_resumo.png) |
-
----
-
-## ⚙️ 4. Instruções de Execução
-
-1. **Clone o repositório:**
-   ```bash
-   git clone https://github.com/EduardoLazaroo/PID_final.git
-   cd PID_final
-   ```
-
-2. **Instale as dependências:**
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-3. **Execução Modular:**
-   ```bash
-   # Executar pipeline completo (requer o dataset LC25000 na pasta dataset/)
-   python main.py
-
-   # Executar apenas experimentos específicos
-   python main.py --exp 1 2 3
-   ```
-
-4. **Validação Rápida sobre Features Extraídas:**
-   Os arquivos matriciais já processados estão salvos em `results/features/`, permitindo rodar a classificação sem reprocessar todas as lâminas:
-   ```bash
-   python -c "import numpy as np; from sklearn.model_selection import cross_val_score; from sklearn.svm import SVC; X = np.load('results/features/exp5_selected_features.npy'); y = np.load('results/features/exp4_all_labels.npy') == 'colon_aca'; print('Acuracia SVM RBF:', cross_val_score(SVC(), X, y, cv=5).mean())"
-   ```
-
----
-
-## 📁 5. Estrutura do Repositório
+## Estrutura do projeto
 
 ```text
-PID_final/
-├── dataset/                                  # Imagens LC25000 (disponibilizadas separadamente)
-├── evidencias/                               # Principais evidências e logs de validação
-│   ├── discussao_final_resumo.png
-│   ├── exp2_segmentacao_colon_aca_img1.png
-│   ├── exp3_pipeline_morfologico_colon_aca.png
-│   ├── exp5_relief_scores.png
-│   ├── exp6_comparacao_classificadores.png
-│   ├── exp6_curvas_roc.png
-│   └── log_execucao_validacao.txt
+histopatologia_pid/
+├── main.py                       # Orquestra os experimentos (--exp, --class1, --class2)
+├── config.py                     # Caminhos e parâmetros de todos os experimentos
+├── utils.py                      # Carga do dataset, métricas e funções de plotagem
+├── experimento1_hsv.py … experimento6_classificacao.py
+├── discussao_final.py            # Gera results/discussao_final.txt
+├── validar_resultados.py         # Refaz a classificação a partir de results/features/
 ├── results/
-│   ├── features/                             # Matrizes .npy extraídas e validadas
-│   ├── figures/                              # 52 gráficos gerados pelos 6 experimentos
+│   ├── features/                 # Matrizes .npy (features, labels, scores RELIEF)
+│   ├── figures/                  # Figuras por experimento
 │   ├── discussao_final.txt
 │   └── resumo.txt
-├── PID_final_Relatorio_Publicacao.docx        # Documento executivo editorial completo em Word
-├── APRESENTACAO.md                           # Roteiro de pitch e divulgação
-├── config.py                                 # Parâmetros e caminhos do pipeline
-├── utils.py                                  # Rotinas de cálculo e plotagem
-├── main.py                                   # Orquestrador geral
-├── experimento1_hsv.py a experimento6_...py  # Códigos de cada experimento
-└── README.md                                 # Documentação técnica
+├── evidencias/                   # Figuras selecionadas e log de validação
+├── TUTORIAL.md                   # Explicação detalhada de cada etapa
+└── PID_final_Relatorio_Publicacao.docx
 ```
 
----
+## Como executar
 
-## 📄 6. Documento Executivo de Publicação
+### Pré-requisitos
 
-O relatório corporativo diagramado com tabelas, gráficos, fundamentos biológicos e proposta de publicação para portfólio e redes sociais está salvo em [`PID_final_Relatorio_Publicacao.docx`](file:///d:/projetos/PID_final/PID_final_Relatorio_Publicacao.docx).
+- Python 3.10 ou superior (testado com 3.13)
+- Para o pipeline completo: o dataset [LC25000](https://github.com/tampapath/lung_colon_image_set), com as pastas `colon_aca` e `colon_n` copiadas para `dataset/LC25000/`
+
+### Instalação
+
+```bash
+git clone https://github.com/EduardoLazaroo/histopatologia_pid.git
+cd histopatologia_pid
+python -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+```
+
+### Validação rápida (sem o dataset)
+
+```bash
+python validar_resultados.py
+```
+
+Treina e avalia os três classificadores sobre as características já extraídas e imprime acurácia de teste, AUC e validação cruzada.
+
+### Pipeline completo
+
+```bash
+python main.py                 # todos os experimentos (~30 min para 500 imagens)
+python main.py --exp 1 2 3     # apenas alguns experimentos
+python main.py --class1 colon_aca --class2 colon_n
+```
+
+As figuras e matrizes são regravadas em `results/`. Os parâmetros (canal HSV, método de segmentação, distâncias GLCM, número de features do RELIEF, classificador etc.) ficam em `config.py`.
+
+## Resultados
+
+Métricas obtidas com `python validar_resultados.py` sobre as features salvas (6 características selecionadas, holdout 350/150, semente 42). Os valores de teste e AUC coincidem com os gravados em `results/discussao_final.txt` e na figura de curvas ROC.
+
+| Classificador | Acurácia (teste) | AUC (teste) | Acurácia CV 5-fold |
+|---|:---:|:---:|:---:|
+| **SVM (RBF, C=1, gamma=scale)** | **90,67%** | **0,960** | **90,60% ± 3,32** |
+| Random Forest (100 árvores) | 86,67% | 0,950 | 89,60% ± 1,85 |
+| k-NN (k=5) | 88,67% | 0,953 | 90,20% ± 1,60 |
+
+Impacto da seleção RELIEF (SVM RBF, CV 5-fold): 91,00% ± 2,00 com as 30 características contra 90,60% ± 3,32 com apenas 6, ou seja, desempenho praticamente mantido com um quinto dos atributos.
+
+Características selecionadas pelo RELIEF, em ordem: `color_R_mean`, `color_G_std`, `color_B_std`, `color_G_mean`, `color_R_std` e `fractal_local_dim_0`. A predominância de atributos de cor é coerente com a hipercromasia dos núcleos no adenocarcinoma; a dimensão fractal local entra como medida de irregularidade estrutural.
+
+Limitações discutidas no relatório: variação de coloração entre laboratórios, Multi-Otsu assumindo distribuição multimodal e elemento estruturante de tamanho fixo.
+
+## Autor
+
+**Eduardo Lázaro** — [GitHub](https://github.com/EduardoLazaroo) · [LinkedIn](https://www.linkedin.com/in/eduardo-lazaro666/)
+
+## Licença
+
+Distribuído sob a licença MIT. Veja [LICENSE](LICENSE).
