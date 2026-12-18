@@ -1,13 +1,20 @@
-# Dependências
-node_modules/
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
 
-# Build
-dist/
-
-# Dataset
+# Dataset LC25000 (baixar separadamente)
 dataset/
+
+# Pacotes gerados a partir de results/
+*.zip
 
 # Variáveis de ambiente
 .env
 
-__pycache__/
+# Sistema / IDE
+.DS_Store
+.idea/
+.vscode/
