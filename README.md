@@ -1,5 +1,7 @@
 # Pipeline Integrado de Análise de Imagens Histopatológicas
 
+![Pipeline Integrado de Análise de Imagens Histopatológicas](docs/thumbnail.webp)
+
 Pipeline clássico e interpretável de Processamento Digital de Imagens para distinguir adenocarcinoma de cólon de tecido benigno em lâminas H&E do conjunto LC25000.
 
 [![Python](https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white)](https://www.python.org/)
